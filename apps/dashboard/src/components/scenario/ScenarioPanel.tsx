@@ -13,6 +13,7 @@ import { useWorkspaceStore } from '../../stores/scenarioStore'
 import { Button, Card, Input, Label, SegmentGroup, Select, Spinner } from '../ui'
 import OperatorAccess from '../auth/OperatorAccess'
 import { revealInvalidField } from './validationFocus'
+import { ApiRequestError } from '../../api/transport'
 
 const UNIT_LABEL: Record<UnitType, string> = {
   pump: 'Pump Station',
@@ -20,7 +21,7 @@ const UNIT_LABEL: Record<UnitType, string> = {
   clarifier: 'Clarifier',
 }
 
-export default function ScenarioPanel({ plantId }: { plantId: number }) {
+export default function ScenarioPanel({ plantId, capacityMld }: { plantId: number; capacityMld?: number }) {
   const { data: scenarios, error: scenariosError, isLoading: scenariosLoading } = useScenarios(plantId)
   const createScenario = useCreateScenario(plantId)
   const updateScenario = useUpdateScenario(plantId)
@@ -38,11 +39,13 @@ export default function ScenarioPanel({ plantId }: { plantId: number }) {
     removeMaintenance,
     loadScenario,
     resetDraft,
+    applyPlantCapacity,
     setActiveRunId,
     setCenterTab,
   } = useWorkspaceStore()
 
   const panel = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (capacityMld) applyPlantCapacity(capacityMld) }, [capacityMld, applyPlantCapacity])
   const mounted = useRef(true)
   useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
   const [startDate, setStartDate] = useState(() => new Date().toISOString().slice(0, 10))
@@ -144,7 +147,7 @@ export default function ScenarioPanel({ plantId }: { plantId: number }) {
 
   return (
     <div ref={panel} className="flex h-full flex-col gap-3 overflow-y-auto p-3">
-      <OperatorAccess />
+      <OperatorAccess simulation />
       <Card
         title="Saved Scenarios"
         action={
@@ -157,11 +160,11 @@ export default function ScenarioPanel({ plantId }: { plantId: number }) {
           {scenariosLoading && <Spinner />}
           {scenariosError && (
             <p role="alert" className="text-xs text-destructive">
-              {scenariosError.message.startsWith('401')
-                ? 'Sign in with an approved operator account to view saved scenarios.'
-                : scenariosError.message.startsWith('403')
-                  ? 'This account does not have WWTP operator access.'
-                  : scenariosError.message.startsWith('503')
+              {scenariosError instanceof ApiRequestError && scenariosError.status === 401
+                ? 'Sign in to view saved scenarios.'
+                : scenariosError instanceof ApiRequestError && scenariosError.status === 403
+                  ? 'The request was not permitted. Refresh and try again.'
+                  : scenariosError instanceof ApiRequestError && scenariosError.status === 503
                     ? 'Operator access is not configured on the server.'
                     : 'Saved scenarios could not be loaded.'}
             </p>
@@ -184,7 +187,10 @@ export default function ScenarioPanel({ plantId }: { plantId: number }) {
               {!s.is_baseline && (
                 <button
                   className="ml-2 flex size-11 items-center justify-center text-muted-foreground hover:text-destructive sm:size-8"
-                  onClick={() => deleteScenario.mutate(s.id)}
+                  onClick={() => {
+                    if (window.confirm(`Delete "${s.name}"? It leaves your saved scenarios; its past runs stay in history.`))
+                      deleteScenario.mutate(s.id)
+                  }}
                   title="Delete scenario"
                   aria-label={`Delete ${s.name}`}
                 >
@@ -265,7 +271,7 @@ export default function ScenarioPanel({ plantId }: { plantId: number }) {
           </p>
           <div>
             <Label>Assumed influent</Label>
-            <p className="mb-2 text-xs text-muted-foreground">All defaults are illustrative assumptions. Verify source, units and sampling period before changing them; monitoring data is not automatically imported.</p>
+            <p className="mb-2 text-xs text-muted-foreground">Flow starts at the plant’s design capacity; other defaults are illustrative assumptions. Verify source, units and sampling period before changing them; monitoring data is not automatically imported.</p>
             <div className="grid grid-cols-2 gap-2">
               {(
                 [
