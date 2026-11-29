@@ -70,4 +70,6 @@ See the [verification and review evidence](docs/migration/VERIFICATION.md) and [
 
 Administration setup and operational boundaries: [platform administration](docs/operations/platform-administration.md). Production deployment artifacts: [server preparation](infra/production/README.md).
 
+Plant setup: [engineering inputs and prediction quality](docs/operations/plant-engineering-guide.md).
+
 Current preparation checklist and feature priorities: [22 October production review](docs/operations/production-readiness-2026-10-22.md).

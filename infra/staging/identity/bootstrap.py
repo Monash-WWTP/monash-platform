@@ -333,6 +333,9 @@ sys.path.insert(0, '/monash-brand')
 from bootstrap_accounts import provision
 provision()
 
+from operator_mfa import provision as provision_operator_mfa
+provision_operator_mfa()
+
 # Accounts enrolled before user_type was set were created as external users,
 # which cannot open the Security settings page. Upgrade only those accounts.
 from authentik.core.models import User, UserTypes
