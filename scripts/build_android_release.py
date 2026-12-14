@@ -76,7 +76,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--signing-dir", type=Path, required=True)
-    parser.add_argument("--flutter", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--flutter", type=Path, help="build locally (x86-64 only)")
+    source.add_argument(
+        "--candidate", type=Path, help="re-sign an APK from the android-release workflow"
+    )
     parser.add_argument("--android-sdk", type=Path, required=True)
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--version", required=True)
@@ -117,34 +121,56 @@ def main():
         CITIZENFLOOD_KEY_PASSWORD=password_file.read_text().strip(),
         ANDROID_HOME=str(args.android_sdk),
     )
-    version = subprocess.check_output(
-        [str(args.flutter), "--version"], env=env, text=True
-    )
-    if "Flutter 3.44.7 " not in version:
-        raise ValueError("Use the verified Flutter 3.44.7 release toolchain.")
     app = ROOT / "apps/citizenflood"
-    subprocess.run(
-        [str(args.flutter), "pub", "get", "--enforce-lockfile"],
-        cwd=app,
-        env=env,
-        check=True,
-    )
-    subprocess.run(
-        [
-            str(args.flutter),
-            "build",
-            "apk",
-            "--release",
-            "--dart-define-from-file=" + str(args.config.resolve()),
-            "--build-name=" + args.version,
-            "--build-number=" + str(args.version_code),
-        ],
-        cwd=app,
-        env=env,
-        check=True,
-    )
     apk = app / "build/app/outputs/flutter-apk/app-release.apk"
     tools = args.android_sdk / "build-tools/36.0.0"
+    if args.candidate:
+        apk.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            [
+                str(tools / "apksigner"),
+                "sign",
+                "--ks",
+                str(keystore),
+                "--ks-key-alias",
+                "citizenflood-release",
+                "--ks-pass",
+                "env:CITIZENFLOOD_STORE_PASSWORD",
+                "--key-pass",
+                "env:CITIZENFLOOD_KEY_PASSWORD",
+                "--out",
+                str(apk),
+                str(args.candidate),
+            ],
+            env=env,
+            check=True,
+        )
+    else:
+        version = subprocess.check_output(
+            [str(args.flutter), "--version"], env=env, text=True
+        )
+        if "Flutter 3.44.7 " not in version:
+            raise ValueError("Use the verified Flutter 3.44.7 release toolchain.")
+        subprocess.run(
+            [str(args.flutter), "pub", "get", "--enforce-lockfile"],
+            cwd=app,
+            env=env,
+            check=True,
+        )
+        subprocess.run(
+            [
+                str(args.flutter),
+                "build",
+                "apk",
+                "--release",
+                "--dart-define-from-file=" + str(args.config.resolve()),
+                "--build-name=" + args.version,
+                "--build-number=" + str(args.version_code),
+            ],
+            cwd=app,
+            env=env,
+            check=True,
+        )
     result = subprocess.check_output(
         [str(tools / "apksigner"), "verify", "--verbose", "--print-certs", str(apk)],
         env=env,
@@ -152,19 +178,21 @@ def main():
     )
     expected = (signing / "certificate-sha256").read_text().strip()
     validate_signer(result, expected)
-    badging = subprocess.check_output(
-        [str(tools / "aapt"), "dump", "badging", str(apk)], env=env, text=True
-    )
-    package = re.search(
-        r"package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'", badging
-    )
-    if not package or package.groups() != (
-        "au.edu.monash.citizenflood",
-        str(args.version_code),
-        args.version,
-    ):
+    # apkanalyzer runs on Java, so verification also works on ARM machines.
+    analyzer = args.android_sdk / "cmdline-tools/latest/bin/apkanalyzer"
+
+    def manifest(field):
+        return subprocess.check_output(
+            [str(analyzer), "manifest", field, str(apk)], env=env, text=True
+        ).strip()
+
+    if (
+        manifest("application-id"),
+        manifest("version-code"),
+        manifest("version-name"),
+    ) != ("au.edu.monash.citizenflood", str(args.version_code), args.version):
         raise ValueError("Built APK metadata does not match the intended release.")
-    sdk = int(re.search(r"sdkVersion:'(\d+)'", badging)[1])
+    sdk = int(manifest("min-sdk"))
     android_versions = {
         23: "6.0",
         24: "7.0",
@@ -192,6 +220,7 @@ def main():
         notes=[
             "Signed native Android client for the shared platform API.",
             "Verified accounts are shared with the dashboard; citizen reports require sign-in.",
+            "The signing key changed: uninstall version 1.0.0 before installing this version.",
         ],
     )
     out = app / "build/release-manifest.json"
