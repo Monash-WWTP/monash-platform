@@ -5,6 +5,17 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "monash-water-platform.vercel.app"
+        }
+      ],
+      "destination": "https://insighttwin.page/",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [
         {
