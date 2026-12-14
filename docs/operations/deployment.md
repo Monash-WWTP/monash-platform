@@ -6,7 +6,7 @@ Current server setup runbook: [Production server setup](production-server-setup.
 
 | Part | Address | Runs on |
 | --- | --- | --- |
-| Website | https://insighttwin.page (also `monash-water-platform.vercel.app`) | Vercel `monash-water-platform` |
+| Website | https://insighttwin.page (`monash-water-platform.vercel.app` redirects here, because sign-in only works on this address) | Vercel `monash-water-platform` |
 | API | https://api.insighttwin.page | Server, `/srv/monash` |
 | Sign-in | https://accounts.insighttwin.page | Server, authentik |
 | Photos | Internal only | Server, Garage |

@@ -24,7 +24,7 @@
     "deployment_id": "appgdep_6abfdffd61588191af06e20c53c04aaf",
     "published_date": "2026-10-03"
   },
-  "aliases": [
+  "redirects_from": [
     "https://monash-water-platform.vercel.app"
   ]
 }
