@@ -1,8 +1,26 @@
 # Standalone server readiness
 
-Current server setup runbook: [Production server setup](production-server-setup.md). The successor API is not deployed as of 2026-10-19; the legacy Render rewrite does not serve the dashboard’s `/api/v1` contract.
+Current server setup runbook: [Production server setup](production-server-setup.md). 
 
-## Current assessment — 2026-10-18
+## Live production — 2026-12-14
+
+| Part | Address | Runs on |
+| --- | --- | --- |
+| Website | https://insighttwin.page (also `monash-water-platform.vercel.app`) | Vercel `monash-water-platform` |
+| API | https://api.insighttwin.page | Server, `/srv/monash` |
+| Sign-in | https://accounts.insighttwin.page | Server, authentik |
+| Photos | Internal only | Server, Garage |
+| Email | `accounts@insighttwin.page` | Resend |
+
+Operate the server with `/srv/monash/current/infra/production/manage.sh`. DNS is in Cloudflare with the proxy **off**: the server obtains its own certificates. Merging to `main` deploys the website automatically; it does not update the server or the Android app.
+
+Verified on the live domain with a synthetic account, since deleted: registration, delivered verification email, operator MFA, and password recovery revoking old sessions. Not covered: load, physical phones, or scientific validation.
+
+The owner chose to run one small server **without backups**. Losing that server loses accounts, reports and photos.
+
+Dated sections below are history.
+
+## Assessment — 2026-10-18
 
 The shared API, OIDC/browser sessions, capability/MFA checks, monitoring/report/media/moderation routes, versioned source clients and immutable simulation runs exist. Source and test evidence are in the [current acceptance record](staging-acceptance-2026-10-18.md). Production cutover remains blocked on domains/configuration, integration, private migration reconciliation, physical-device release, operational acceptance and owner decisions.
 
@@ -70,7 +88,7 @@ Vercel configuration:
 
 - Root directory: `apps/dashboard`; framework: Vite; Node: 22.x.
 - Install: `npm ci`; build: `npm run build`; output: `dist`.
-- The inherited `/api/:path*` rewrite to `https://wwtp-api.onrender.com/api/:path*` is preserved during legacy client migration; the following SPA fallback serves public/plant deep links. This proxy does not run the successor API or establish shared accounts.
+- `/api/:path*` is proxied to `https://api.insighttwin.page/api/:path*` (since 2026-12-14); the following SPA fallback serves public/plant deep links.
 - `.vercelignore` anchors unrelated directories to the repository root. Unanchored names such as `research/` would incorrectly remove the frontend's `src/research` directory. Local dependencies, outputs, env files and signing material are excluded. Vercel local project state and OIDC env files are ignored by Git.
 
 Deploy from the repository root using authenticated Vercel CLI:
@@ -82,7 +100,7 @@ npx --yes vercel@62.2.0 deploy --prod --yes --scope lai-jien-wengs-projects
 
 The remote project root/build settings must match the values above. Verify deployment is READY, then check unauthenticated public routes and local assets. Never infer public accessibility from a protected deployment URL. Keep API/identity/database hosting separate and use independent public APK object storage when the signed artifact is ready.
 
-GitHub automatic deployment is not connected: Vercel could not access the private `Monash-WWTP/monash-platform` organization repository. Grant the Vercel GitHub integration access to this repository, then connect this same Vercel project and select `apps/dashboard`. Manual CLI production publishing already works. No account token has been committed or copied into GitHub Actions secrets.
+GitHub automatic deployment is connected: merges to `main` publish to production and branches get previews.
 
 ## Current direct Android release, 2026-10-03
 

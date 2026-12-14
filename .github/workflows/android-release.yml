@@ -28,7 +28,7 @@ jobs:
           export CITIZENFLOOD_STORE_PASSWORD="$(openssl rand -hex 16)"
           export CITIZENFLOOD_KEY_PASSWORD="$CITIZENFLOOD_STORE_PASSWORD"
           keytool -genkeypair -keystore "$CITIZENFLOOD_KEYSTORE" -alias throwaway -keyalg RSA -keysize 2048 \
-            -validity 2 -dname 'CN=CI candidate, not for distribution' -storepass:env CITIZENFLOOD_STORE_PASSWORD
+            -validity 2 -dname 'CN=CI candidate only' -storepass:env CITIZENFLOOD_STORE_PASSWORD
           flutter pub get --enforce-lockfile
           flutter build apk --release --dart-define-from-file=production-config.json
       - uses: actions/upload-artifact@v4
