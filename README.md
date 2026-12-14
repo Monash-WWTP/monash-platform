@@ -2,7 +2,7 @@
 
 Successor monorepo for CitizenFlood, the WWTP operator dashboard, and a shared FastAPI service. The three products build and release independently.
 
-**[Platform manual](https://monash-platform-docs.vercel.app)** covers getting started, workflows, architecture, exact simulation logic and release gates. The source-pinned Fumadocs manual is maintained in a [separate repository](https://github.com/Monash-WWTP/monash-platform-docs).
+**[Platform manual](https://docs.insighttwin.page)** covers getting started, workflows, architecture, exact simulation logic and release gates. The source-pinned Fumadocs manual is maintained in a [separate repository](https://github.com/Monash-WWTP/monash-platform-docs).
 
 | Product | Purpose | Current integration |
 | --- | --- | --- |
