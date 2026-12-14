@@ -1,0 +1,48 @@
+# Single-server overlay: shared identity flows plus private on-server photo storage.
+# Use with compose.yaml through COMPOSE_FILE. MONASH_HOME holds private host files.
+x-identity-overlay: &identity-overlay
+  environment:
+    MONASH_WEB_SECRET: ${OIDC_CLIENT_SECRET:?set shared confidential client secret}
+    MONASH_ACCOUNT_RETURN_ORIGIN: ${WEB_ORIGIN:?set HTTPS dashboard origin}
+    MONASH_IDENTITY_HOST: ${IDENTITY_DOMAIN:?set public identity hostname}
+    # Only read when the identity database is first created.
+    AUTHENTIK_BOOTSTRAP_PASSWORD: ${IDENTITY_ADMIN_PASSWORD:?set identity administrator password}
+    AUTHENTIK_BOOTSTRAP_EMAIL: ${IDENTITY_ADMIN_EMAIL:?set identity administrator email}
+    AUTHENTIK_WEB__WORKERS: '1'
+    AUTHENTIK_DISABLE_UPDATE_CHECK: 'true'
+    AUTHENTIK_ERROR_REPORTING__ENABLED: 'false'
+  volumes:
+    - ../staging/identity:/monash-brand:ro
+    - ../staging/identity/templates:/templates:ro
+    - ../staging/identity/logo.png:/web/dist/assets/images/citizenflood.png:ro
+    - ../staging/identity/user_settings.py:/data/user_settings.py:ro
+services:
+  identity-server: *identity-overlay
+  identity-worker: *identity-overlay
+  api:
+    environment:
+      AWS_CA_BUNDLE: /certs/ca.crt
+    volumes: ['${MONASH_HOME:?set private host directory}/certs/ca.crt:/certs/ca.crt:ro']
+  storage:
+    image: dxflrs/garage:v2.3.0
+    command: ['/garage', 'server', '--single-node', '--default-bucket']
+    environment:
+      GARAGE_DEFAULT_ACCESS_KEY: ${STORAGE_ACCESS_KEY:?set scoped S3 access key}
+      GARAGE_DEFAULT_SECRET_KEY: ${STORAGE_SECRET_KEY:?set scoped S3 secret key}
+      GARAGE_DEFAULT_BUCKET: ${STORAGE_BUCKET:?set private bucket}
+    volumes:
+      - ${MONASH_HOME:?set private host directory}/garage.toml:/etc/garage.toml:ro
+      - storage_metadata:/var/lib/garage/meta
+      - storage_data:/var/lib/garage/data
+    logging: {driver: local, options: {max-size: 10m, max-file: '3'}}
+    restart: unless-stopped
+  caddy:
+    volumes:
+      - ./storage.caddy:/etc/caddy/extra/storage.caddy:ro
+      - ${MONASH_HOME:?set private host directory}/certs:/certs:ro
+    networks:
+      default:
+        aliases: [storage.internal]
+volumes:
+  storage_metadata:
+  storage_data:

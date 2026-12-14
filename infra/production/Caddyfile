@@ -12,3 +12,6 @@
 {$IDENTITY_DOMAIN} {
     reverse_proxy identity-server:9000
 }
+
+# Optional host-specific sites, such as on-server photo storage.
+import /etc/caddy/extra/*.caddy

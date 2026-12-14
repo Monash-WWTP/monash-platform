@@ -38,7 +38,7 @@ SYNTHETIC = {
 }
 
 
-def render(**overrides):
+def render(overlay=None, **overrides):
     if not shutil.which('docker'):
         pytest.skip('Docker Compose is required to render production configuration')
     env = {key: value for key, value in os.environ.items() if key not in SYNTHETIC}
@@ -46,6 +46,7 @@ def render(**overrides):
     env.update(overrides)
     return subprocess.run(
         ['docker', 'compose', '--env-file', '/dev/null', '-f', str(PRODUCTION / 'compose.yaml'),
+         *(['-f', str(PRODUCTION / overlay)] if overlay else []),
          '--profile', 'release', 'config', '--format', 'json'],
         env=env, text=True, capture_output=True,
     )
@@ -89,3 +90,22 @@ def test_production_proxy_covers_every_versioned_openapi_path():
     assert all(any(fnmatch.fnmatchcase(path, pattern) for pattern in patterns) for path in paths)
     assert not any(fnmatch.fnmatchcase('/openapi.json', pattern) for pattern in patterns)
     assert not any(fnmatch.fnmatchcase('/api/v3/unreviewed', pattern) for pattern in patterns)
+
+
+def test_single_server_overlay_keeps_storage_private_and_identity_on_public_origins(tmp_path):
+    result = render(MONASH_HOME=str(tmp_path), IDENTITY_ADMIN_PASSWORD='synthetic',
+                    IDENTITY_ADMIN_EMAIL='admin@example.invalid', overlay='server.compose.yaml')
+    assert result.returncode == 0, result.stderr
+    services = json.loads(result.stdout)['services']
+    assert {name for name, service in services.items() if service.get('ports')} == {'caddy'}
+    assert {port['published'] for port in services['caddy']['ports']} == {'80', '443'}
+    for name in ('identity-server', 'identity-worker'):
+        environment = services[name]['environment']
+        assert environment['MONASH_ACCOUNT_RETURN_ORIGIN'] == SYNTHETIC['WEB_ORIGIN']
+        assert environment['MONASH_IDENTITY_HOST'] == SYNTHETIC['IDENTITY_DOMAIN']
+        assert environment['AUTHENTIK_EMAIL__USE_TLS'] == 'true'
+
+
+def test_identity_provisioning_has_no_fixed_local_destination():
+    source = (ROOT / 'infra/staging/identity/bootstrap.py').read_text()
+    assert source.count('http://localhost:8180') == 1, 'only the default origin may be local'
