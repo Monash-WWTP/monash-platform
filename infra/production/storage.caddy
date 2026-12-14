@@ -1,0 +1,5 @@
+# Port 8443 is never published, so photo storage is reachable only by containers.
+https://storage.internal:8443 {
+    tls /certs/storage.crt /certs/storage.key
+    reverse_proxy storage:3900
+}

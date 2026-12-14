@@ -144,7 +144,9 @@ def provision():
         flow(
             "default-user-settings-flow", "Edit profile", [password, mfa, profile, done]
         )
-        Brand.objects.filter(domain="localhost:9100").update(flow_user_settings=f)
+        Brand.objects.filter(
+            domain=os.environ.get("MONASH_IDENTITY_HOST", "localhost:9100")
+        ).update(flow_user_settings=f)
         prepare = form(
             "email-candidate",
             [prompt("candidate_email", "New email", "email")],

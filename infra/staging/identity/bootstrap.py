@@ -1,4 +1,8 @@
-"""Idempotent local authentik provisioning. Run inside the pinned identity image."""
+"""Idempotent authentik provisioning. Run inside the pinned identity image.
+
+MONASH_ACCOUNT_RETURN_ORIGIN and MONASH_IDENTITY_HOST select the deployment;
+the defaults are the local staging addresses.
+"""
 
 import os
 
@@ -24,11 +28,16 @@ from authentik.stages.authenticator_totp.models import AuthenticatorTOTPStage
 from authentik.policies.expression.models import ExpressionPolicy
 from authentik.policies.models import PolicyBinding
 
+WEB_ORIGIN = os.environ.get(
+    "MONASH_ACCOUNT_RETURN_ORIGIN", "http://localhost:8180"
+).rstrip("/")
+IDENTITY_HOST = os.environ.get("MONASH_IDENTITY_HOST", "localhost:9100")
+
 with transaction.atomic():
     brand_dir = Path('/monash-brand')
     if brand_dir.exists():
         logo = '/static/dist/assets/images/citizenflood.png'
-        Brand.objects.update_or_create(domain='localhost:9100', defaults={
+        Brand.objects.update_or_create(domain=IDENTITY_HOST, defaults={
             'branding_title': 'CitizenFlood',
             'attributes': {'settings': {'theme': {'base': 'light'}}},
             'branding_logo': logo, 'branding_favicon': logo,
@@ -116,9 +125,7 @@ return True"""
         name="monash-enrollment-return",
         defaults={
             "mode": "static",
-            "target_static": os.environ.get(
-                "MONASH_ACCOUNT_RETURN_ORIGIN", "http://localhost:8180"
-            ).rstrip("/")
+            "target_static": WEB_ORIGIN
             + "/api/v1/auth/login?account_settings=true",
             "keep_context": False,
         },
@@ -178,7 +185,7 @@ return len(data.get("password", "")) >= 12 and data.get("password") == data.get(
         name="monash-recovery-return",
         defaults={
             "mode": "static",
-            "target_static": "http://localhost:8180/login",
+            "target_static": WEB_ORIGIN + "/login",
             "keep_context": False,
         },
     )
@@ -275,13 +282,13 @@ except Exception:
             "monash-web",
             "monash-web",
             "confidential",
-            "http://localhost:8180/api/v1/auth/callback",
+            WEB_ORIGIN + "/api/v1/auth/callback",
         ),
         (
             "monash-operator",
             "monash-operator",
             "confidential",
-            "http://localhost:8180/api/v1/auth/callback",
+            WEB_ORIGIN + "/api/v1/auth/callback",
         ),
         (
             "citizen-mobile",
