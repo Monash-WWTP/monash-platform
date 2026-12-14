@@ -11,6 +11,7 @@ Current server setup runbook: [Production server setup](production-server-setup.
 | Sign-in | https://accounts.insighttwin.page | Server, authentik |
 | Photos | Internal only | Server, Garage |
 | Android app | [1.1.0 release record](android-release-1.1.0.json) | Vercel `monash-citizenflood-downloads` |
+| Manual | https://docs.insighttwin.page | Vercel `monash-platform-docs` |
 | Email | `accounts@insighttwin.page` | Resend |
 
 Operate the server with `/srv/monash/current/infra/production/manage.sh`. DNS is in Cloudflare with the proxy **off**: the server obtains its own certificates. Merging to `main` deploys the website automatically; it does not update the server or the Android app.
