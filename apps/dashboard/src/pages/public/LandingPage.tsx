@@ -34,7 +34,7 @@ export default function LandingPage() {
           </p>
         </div>
         <figure className="app-preview home-preview">
-          <img src="/assets/app/report-screen-latest.webp" alt="CitizenFlood report screen with rainfall, water level, temperature and wastewater observation categories" width="1080" height="2400" />
+          <img src="/assets/app/report-menu-1.1.0.webp" alt="CitizenFlood map with the report menu open: flooding, rain, water appearance and add measurement" width="720" height="1600" />
         </figure>
       </section>
       <section className="platform-paths" aria-label="Explore the platform">
