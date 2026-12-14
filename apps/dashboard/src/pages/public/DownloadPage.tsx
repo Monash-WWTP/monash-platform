@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Download, Copy, Smartphone } from "lucide-react";
+import { Download, Copy, RefreshCw, Smartphone } from "lucide-react";
 import { currentRelease } from "../../releases/release";
 export default function DownloadPage() {
   const release = currentRelease;
@@ -40,8 +40,8 @@ export default function DownloadPage() {
             Keep your local water observations together.
           </p>
           <p className="app-description">
-            Report rainfall, water levels, temperature and wastewater
-            observations from your Android phone.
+            Report flooding, rain, water appearance and measurements from your
+            Android phone, and see nearby treatment plants on the map.
           </p>
           <div className="download-action">
             {release ? (
@@ -74,6 +74,10 @@ export default function DownloadPage() {
             </dl>
           )}
           <p className="device-note">
+            <RefreshCw size={17} aria-hidden="true" />
+            Have version 1.0.0? Uninstall it first, then install this one.
+          </p>
+          <p className="device-note">
             <Smartphone size={17} aria-hidden="true" />
             Android only. Using an iPhone or computer? Open this page on your
             Android phone.
@@ -88,10 +92,10 @@ export default function DownloadPage() {
         </div>
         <figure className="app-preview">
           <img
-            src="/assets/app/report-screen-latest.webp"
-            alt="CitizenFlood report screen with rainfall, water level, temperature and wastewater observation categories"
-            width="1080"
-            height="2400"
+            src="/assets/app/report-menu-1.1.0.webp"
+            alt="CitizenFlood map with the report menu open: flooding, rain, water appearance and add measurement"
+            width="720"
+            height="1600"
           />
         </figure>
       </section>
@@ -126,8 +130,8 @@ export default function DownloadPage() {
             <div>
               <h3>Open CitizenFlood</h3>
               <p>
-                Confirm “Install”, then open the app and choose the observation
-                you want to record.
+                Confirm “Install”, open the app and sign in. Tap + on the map to
+                choose what to report.
               </p>
             </div>
           </li>
@@ -169,7 +173,8 @@ export default function DownloadPage() {
             <summary>How app updates work</summary>
             <p>
               Download the next published APK here and install it over the
-              existing app. Updates use the same release signing identity. APK
+              existing app. Version 1.0.0 is the exception: its signing key was
+              replaced, so uninstall it first. APK
               files cannot be installed on an iPhone.
             </p>
           </details>

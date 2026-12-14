@@ -20,9 +20,9 @@ test('signed-out accounts offer shared sign-in and registration', () => {
   client.clear()
 })
 
-test('home presents the latest source preview and one download entry', () => {
+test('home presents the published app and one download entry', () => {
   const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(LandingPage)))
-  assert.match(html, /report-screen-latest\.webp/)
+  assert.match(html, /report-menu-1\.1\.0\.webp/)
   assert.doesNotMatch(html, /source preview|local staging|production deployment/)
   assert.doesNotMatch(html, /Create an account/)
   assert.equal((html.match(/href="\/download"/g) ?? []).length, 1)
