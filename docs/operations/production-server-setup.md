@@ -1,10 +1,10 @@
 # Production server setup
 
-Status: preparation guide, 2026-10-19. The successor API has **not been deployed** and no production API/account domain is assigned. The static Vercel site is live, but its inherited Render destination does not provide the dashboard's `/api/v1` contract. A successful frontend build does not resolve this P0 blocker.
+Status: production went live on 2026-12-14; see [Live production](deployment.md#live-production--2026-12-14) for addresses and operation. This page is the original preparation guide, kept as a checklist.
 
 This runbook uses the current API Dockerfile and settings. It is not a claim that a production Compose stack, identity provisioning or restore drill has been qualified. `infra/staging/compose.yaml`, `scripts/staging*.py` and `infra/staging/identity/bootstrap.py` are local staging tools with localhost URLs, test mail and local custody paths: **do not run them unchanged in production**.
 
-Concrete preparation templates are in [infra/production](../../infra/production/README.md). They retain Vercel hosting and require approved domains, image digests and private service configuration. They have not been deployed or accepted. Server provisioning is deferred by the owner.
+Concrete preparation templates are in [infra/production](../../infra/production/README.md). They retain Vercel hosting and require approved domains, image digests and private service configuration.
 
 ## 1. Prepare the information and server
 

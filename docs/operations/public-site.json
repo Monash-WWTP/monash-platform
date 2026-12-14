@@ -1,6 +1,6 @@
 {
   "hosting": "vercel",
-  "url": "https://monash-water-platform.vercel.app",
+  "url": "https://insighttwin.page",
   "access": "public",
   "project_id": "prj_2vi2LdbT4bHHoIowFhRLmpxi0NoV",
   "team_id": "team_Rx6wYiwPothqxgVdI55KUni9",
@@ -8,11 +8,10 @@
   "root_directory": "apps/dashboard",
   "source_repository": "https://github.com/Monash-WWTP/monash-platform",
   "source_path": "apps/dashboard",
-  "source_commit": "1d33cfc",
-  "deployment_id": "dpl_3tcfuBZN3tCux3UhDaRtKmG5eR17",
-  "deployment_url": "https://monash-water-platform-ivavz1n3b-lai-jien-wengs-projects.vercel.app",
-  "published_date": "2026-10-03",
-  "git_auto_deploy": "not connected: private organization repository access unavailable",
+  "source_commit": "e81c892",
+  "deployment_url": "https://monash-water-platform-8al4r8yeq-lai-jien-wengs-projects.vercel.app",
+  "published_date": "2026-12-14",
+  "git_auto_deploy": "connected: merges to main publish to production",
   "previous_sites_deployment": {
     "project_id": "appgprj_6abfdf3a7f348191ac477aeafba728d7",
     "url": "https://monash-water-platform.jienweng-lai.chatgpt.site",
@@ -24,5 +23,8 @@
     "version_id": "appgprj_6abfdf3a7f348191ac477aeafba728d7~appgver_d39ea85e244c8191a7cfdacf3f235246",
     "deployment_id": "appgdep_6abfdffd61588191af06e20c53c04aaf",
     "published_date": "2026-10-03"
-  }
+  },
+  "aliases": [
+    "https://monash-water-platform.vercel.app"
+  ]
 }

@@ -10,42 +10,33 @@ Anonymous reporting and optional email sign-in remain legacy CitizenFlood behavi
 
 ## Signing custody
 
-A new project-specific RSA release key is held locally at `/home/jienweng/.local/share/monash-platform/signing/`, outside all Git repositories, with owner-only permissions. The keystore is `citizenflood-release.jks`, alias `citizenflood-release`. Its password is in the owner-only `release-password` file. `certificate-sha256` contains the public signing certificate fingerprint. Secrets are not printed, embedded in the app, pushed to Git or put in CI.
+The first key (certificate `7ba47c17…43ee9`, used only for 1.0.0) was lost. On 2026-12-14 the owner approved a replacement, used from 1.1.0 onwards. Anyone with 1.0.0 must uninstall it before installing a newer version.
 
-The owner must keep a secure independent backup of the keystore, password and alias before relying on long-term updates. The current directory is local custody, **not** an independently verified backup. Losing the signing identity can prevent updates to installed copies. Do not regenerate or replace this key during routine builds.
+The current key is in `~/.local/share/monash-platform/signing/` on the release machine, outside Git, with owner-only permissions: `citizenflood-release.jks` (alias `citizenflood-release`), `release-password` and the public `certificate-sha256`. Never put the key or password in the app, Git, CI or chat.
+
+The owner must keep an independent backup of that whole folder. Losing it again means every user must reinstall. Do not replace the key during routine builds.
 
 An installed development APK signed with Android's debug key cannot be updated with the new project key. Such users must remove the development copy and install the release. Removing it clears local app/session state; authenticated server records are not deleted by uninstalling the APK. Preserve useful account access before replacing a development installation.
 
-## Build and verify the next API-connected release
+## Build and verify a release
 
-Use the isolated verified Flutter 3.44.7 SDK; Android build tools 36.0.0. Build inputs are pinned and `flutter pub get --enforce-lockfile` prevents silent dependency changes.
+Public client settings are in `apps/citizenflood/production-config.json`; no secret belongs there.
 
-The current source requires the successor API and identity configuration. The old Supabase `env.json` is only a historical release input and is rejected by the current builder. Deploy and qualify the backend first; compile a debug preview against local staging for development only.
+1. Increase `version` in `apps/citizenflood/pubspec.yaml` and push a `release/android-<version>` branch. The `android-release` workflow builds a candidate signed with a throwaway key.
+2. Download the `citizenflood-candidate` artifact, then sign and verify it with the real key on the release machine:
 
-Save the following **public client configuration** outside Git, replacing every example URL with the approved deployed service. Its issuer must equal the API's shared issuer; obtain discovery metadata from the actual mobile provider. No client secret belongs in this file.
+   ```sh
+   uv run --locked python scripts/build_android_release.py \
+     --config apps/citizenflood/production-config.json \
+     --signing-dir ~/.local/share/monash-platform/signing \
+     --candidate app-release.apk --android-sdk ~/Android/Sdk --java-home "$JAVA_HOME" \
+     --version 1.1.0 --version-code 3 --published-at YYYY-MM-DD \
+     --artifact-url https://monash-citizenflood-downloads.vercel.app/releases/1.1.0-3/citizenflood.apk
+   ```
 
-```json
-{
-  "API_BASE_URL": "https://api.example.com",
-  "OIDC_ISSUER": "https://accounts.example.com/",
-  "OIDC_DISCOVERY_URL": "https://accounts.example.com/application/o/citizen-mobile/.well-known/openid-configuration",
-  "OIDC_CLIENT_ID": "citizen-mobile",
-  "LOCAL_STAGING": false
-}
-```
+3. Upload the APK, then copy `build/release-manifest.json` to `apps/dashboard/src/releases/current.json` and push. The workflow downloads that APK, checks its size and checksum, and opens it in an emulator.
 
-Example command for the next candidate, after configuration and acceptance are complete (the placeholder URL is not a published artifact):
-
-```sh
-uv run --locked python scripts/build_android_release.py \
-  --config /srv/monash/private/mobile-client.json \
-  --signing-dir /home/jienweng/.local/share/monash-platform/signing \
-  --flutter /home/jienweng/.cache/monash-platform/flutter-3.44.7/bin/flutter \
-  --android-sdk /home/jienweng/Android/Sdk \
-  --java-home /home/jienweng/Applications/android-studio/jbr \
-  --version 1.0.1 --version-code 3 --published-at YYYY-MM-DD \
-  --artifact-url https://downloads.example.com/releases/1.0.1-3/citizenflood.apk
-```
+On an x86-64 machine, `--flutter PATH` builds locally instead of using `--candidate`.
 
 Choose the actual release date and immutable artifact URL. The builder requires a versionCode greater than the dashboard's currently published code (2); update the candidate's name/code if another release has since shipped. Preserve the existing signing identity. Do not overwrite the public manifest/download until signature, runtime, fresh-install/upgrade, account-switch privacy, location, report/photo retry and backend acceptance all pass. Historical 1.0.0/code 2 evidence remains in `android-release-1.0.0.json`; reproduce it only from its historical source/tooling revision.
 
