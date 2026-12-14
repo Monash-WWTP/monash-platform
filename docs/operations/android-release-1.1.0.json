@@ -1,0 +1,28 @@
+{
+  "versionName": "1.1.0",
+  "versionCode": 3,
+  "minAndroid": "7.0",
+  "publishedAt": "2026-12-14",
+  "byteSize": 86947378,
+  "sha256": "52c3781bfa7fb7c008f44f315a230f1f7afb8713f720c868abeba489693e54ce",
+  "artifactUrl": "https://monash-citizenflood-downloads.vercel.app/releases/1.1.0-3/citizenflood.apk",
+  "notes": [
+    "Signed native Android client for the shared platform API.",
+    "Verified accounts are shared with the dashboard; citizen reports require sign-in.",
+    "The signing key changed: uninstall version 1.0.0 before installing this version."
+  ],
+  "certificateSha256": "a78f9313ca2dd2e7e8b3b12c3f147feccad911a58088c405cc4569055c4d1c3a",
+  "packageId": "au.edu.monash.citizenflood",
+  "flutterVersion": "3.44.7",
+  "hostingProject": "monash-citizenflood-downloads",
+  "backendOrigin": "https://api.insighttwin.page",
+  "verification": {
+    "signature": "passed; expected project signer",
+    "anonymousDownload": "HTTP 200; size and SHA-256 match",
+    "androidRuntime": "Android 14/API 34 x86_64 emulator: install and launch passed, map loaded two plants from production, no fatal or Flutter errors",
+    "signIn": "mobile client authorization-code/PKCE flow, API access and token refresh passed in a desktop browser against production; not exercised inside the app",
+    "physicalDevice": "not tested",
+    "crossVersionUpdate": "not applicable: signing key replaced, 1.0.0 must be uninstalled"
+  },
+  "sourceCommit": "8fce6f0"
+}
