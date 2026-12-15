@@ -1,4 +1,4 @@
-> Historical handoff dated 2026-10-21. For the subsequently running 2026-11-05 Tailscale demo, imported monitoring data, cable-free Samsung sign-in, shared lab access and explicitly assumed NXP/PTG248 engineering configurations, read [Local monitoring data and migration](local-monitoring-data.md) first. The shutdown and USB-only instructions below describe the earlier handoff, not the current host state. Production provisioning and scientific acceptance remain pending.
+> Historical handoff dated 2026-10-21. For the subsequently running 2026-11-05 Tailscale demo, imported monitoring data, cable-free Samsung sign-in, shared lab access and explicitly assumed WWTP_1/PTG248 engineering configurations, read [Local monitoring data and migration](local-monitoring-data.md) first. The shutdown and USB-only instructions below describe the earlier handoff, not the current host state. Production provisioning and scientific acceptance remain pending.
 
 # Continue on a new machine
 

@@ -4,7 +4,7 @@ This guide explains what to enter today, where to enter it, and what further wor
 
 ## 1. Current state and intended use
 
-NXP and PETALING-MAWAR have runnable local demonstration scenarios. Their identity, coordinates and process labels come from imported records; capacity, influent, equipment and screening assumptions are synthetic. Exact values and local run identifiers are recorded in [the demo configuration table](local-monitoring-data.md#nxp-and-petaling-mawar-runnable-demo-configurations-2026-11-05). NXP has no effluent samples in the current snapshot; PTG248 has 154. Sample count alone does not establish representative coverage or a calibration dataset.
+WWTP_1 and PETALING-MAWAR have runnable local demonstration scenarios. Their identity, coordinates and process labels come from imported records; capacity, influent, equipment and screening assumptions are synthetic. Exact values and local run identifiers are recorded in [the demo configuration table](local-monitoring-data.md#wwtp_1-and-petaling-mawar-runnable-demo-configurations-2026-11-05). WWTP_1 has no effluent samples in the current snapshot; PTG248 has 154. Sample count alone does not establish representative coverage or a calibration dataset.
 
 `effluent_v1` 1.4.1 is an illustrative, deterministic daily heuristic. It is not a calibrated activated-sludge model, plant mass balance or weather forecast. Its default weekly flow oscillation is imposed, not learned from the plant. Process labels such as IETS or SBR do not select a site-specific treatment model. More precise inputs may improve the relevance of scenarios but cannot by themselves establish prediction accuracy. Model development, calibration and independent validation are separate work.
 

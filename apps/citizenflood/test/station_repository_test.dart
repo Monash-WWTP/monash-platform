@@ -21,7 +21,7 @@ void main() {
               jsonEncode({
                 'items': [
                   {
-                    'code': offset == 0 ? 'NXP' : 'PTG248',
+                    'code': offset == 0 ? 'WWTP_1' : 'PTG248',
                     'name': 'Station',
                     'latitude': 3.0,
                     'longitude': 101.0,
@@ -46,7 +46,7 @@ void main() {
         }),
       );
       final repo = StationRepository(api: api);
-      expect((await repo.stations()).map((s) => s.code), ['NXP', 'PTG248']);
+      expect((await repo.stations()).map((s) => s.code), ['WWTP_1', 'PTG248']);
       expect((await repo.latestSample('PTG248'))!['bod'], 8);
       expect(paths[1].queryParameters['offset'], '1');
       expect(paths.last.queryParameters['station_code'], 'PTG248');
@@ -64,7 +64,7 @@ void main() {
           ),
         ),
       );
-      expect(await repo.latestSample('NXP'), isNull);
+      expect(await repo.latestSample('WWTP_1'), isNull);
     },
   );
   test(
