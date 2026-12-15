@@ -4,11 +4,11 @@ The local demo uses the API-owned PostgreSQL database in the existing `monash-st
 
 ## Source and current records
 
-On 2026-11-05 the supplied Supabase public REST source was read through its publishable key: two stations (PTG248 and NXP), 154 final-effluent samples and eight emission-factor reference rows. The original checked-in snapshot remains unchanged. A new immutable snapshot, including column allowlists, row counts and CSV hashes, is retained outside Git at:
+On 2026-11-05 the supplied Supabase public REST source was read through its publishable key: two stations (PTG248 and WWTP_1), 154 final-effluent samples and eight emission-factor reference rows. The original checked-in snapshot remains unchanged. A new immutable snapshot, including column allowlists, row counts and CSV hashes, is retained outside Git at:
 
 `~/.local/share/monash-platform/monitoring/2026-11-05/`
 
-The application database holds two stations and 154 samples. Factor rows remain import provenance/reference data; they do not automatically configure scientific or operational factors. The monitoring import itself does not invent plant capacity, equipment, permit thresholds or account ownership. A subsequent, user-authorized local demo configuration adds explicitly synthetic engineering assumptions for NXP and PTG248; see below. Monitoring locations now appear on the map even before an operational plant configuration exists. A location without a linked configured plant cannot open a research workspace.
+The application database holds two stations and 154 samples. Factor rows remain import provenance/reference data; they do not automatically configure scientific or operational factors. The monitoring import itself does not invent plant capacity, equipment, permit thresholds or account ownership. A subsequent, user-authorized local demo configuration adds explicitly synthetic engineering assumptions for WWTP_1 and PTG248; see below. Monitoring locations now appear on the map even before an operational plant configuration exists. A location without a linked configured plant cannot open a research workspace.
 
 ## Repeat the workflow
 
@@ -42,7 +42,7 @@ The local demo fixture was explicitly seeded on 2026-11-05 using the existing de
 docker exec -e APP_ENV=development monash-staging-api-1 uv run --no-sync python -m app.devdata
 ```
 
-This creates one `DEMO001` Synthetic Demonstration Plant and one Synthetic baseline scenario. The fixture is displayed in the lab and excluded from the real-station map. It uses editable synthetic capacity, influent, equipment and screening assumptions; it is not associated with PTG248 or NXP. Running or changing a scenario requires a signed-in platform account. As requested on 2026-11-05, Simulation lab no longer requires an operator invitation, the legacy scenario:operate capability or MFA. The current local database had zero scenarios and zero saved simulation runs before this seed; no historical runs were removed. The fixture is development-only, not a production data import. Review/exclude demonstration data during production cutover.
+This creates one `DEMO001` Synthetic Demonstration Plant and one Synthetic baseline scenario. The fixture is displayed in the lab and excluded from the real-station map. It uses editable synthetic capacity, influent, equipment and screening assumptions; it is not associated with PTG248 or WWTP_1. Running or changing a scenario requires a signed-in platform account. As requested on 2026-11-05, Simulation lab no longer requires an operator invitation, the legacy scenario:operate capability or MFA. The current local database had zero scenarios and zero saved simulation runs before this seed; no historical runs were removed. The fixture is development-only, not a production data import. Review/exclude demonstration data during production cutover.
 
 ## Local Tailscale demo adapter
 
@@ -77,7 +77,7 @@ APK delivery uses a loopback file server on 8184 serving only `~/.local/share/mo
 
 Cable-free phone acceptance (2026-11-05): the Tailscale APK was installed over the existing staging app on Samsung SM-A076B. Tailscale was connected; `adb reverse --list` was empty. The app loaded its observation feed without a connection error and opened the CitizenFlood identity page over HTTPS. The user confirmed sign-in returned to CitizenFlood. At that sign-in acceptance checkpoint, station/laboratory records were not yet a mobile map layer. The subsequent mobile monitoring update below adds that layer. Upload/report submission over Tailscale is not established by the sign-in check alone.
 
-## NXP and PETALING-MAWAR runnable demo configurations (2026-11-05)
+## WWTP_1 and PETALING-MAWAR runnable demo configurations (2026-11-05)
 
 At the user's explicit request, both imported locations now have linked plant configurations and a **Demo assumptions baseline** scenario. Imported station metadata and historical samples were preserved. These are local demonstration configurations, not measured engineering records or validated plant models.
 
@@ -93,9 +93,9 @@ At the user's explicit request, both imported locations now have linked plant co
 | CH₄ / N₂O factors | 0.0121 kg CH₄/kg BOD₅; 0.0093 kg N₂O-N/kg N | Synthetic fixture's generic factors; site applicability unverified |
 | Plant status | Unknown | No operating-status evidence supplied |
 
-NXP retains its imported IETS label and coordinates; PTG248 retains its SBR label and coordinates. Neither label establishes the applicability of the generic factors or model. Imported factor-reference rows were not automatically promoted to site-approved factors. Equipment names and plant descriptions identify the assumptions. Configuration revisions and administrative history retain their source and the user's authorization reason.
+WWTP_1 retains its imported IETS label and coordinates; PTG248 retains its SBR label and coordinates. Neither label establishes the applicability of the generic factors or model. Imported factor-reference rows were not automatically promoted to site-approved factors. Equipment names and plant descriptions identify the assumptions. Configuration revisions and administrative history retain their source and the user's authorization reason.
 
-On this local database, NXP is plant 2 / scenario 2 / completed run 3; PETALING-MAWAR is plant 3 / scenario 3 / completed run 4. Both runs start on 2026-11-05 with a three-month horizon. These identifiers are local and must not be hardcoded into another environment. Successful execution establishes software behavior only; it does not establish scientific accuracy.
+On this local database, WWTP_1 is plant 2 / scenario 2 / completed run 3; PETALING-MAWAR is plant 3 / scenario 3 / completed run 4. Both runs start on 2026-11-05 with a three-month horizon. These identifiers are local and must not be hardcoded into another environment. Successful execution establishes software behavior only; it does not establish scientific accuracy.
 
 Open the Simulation lab, choose the plant and select **Demo assumptions baseline**. Replace assumed capacity/equipment/thresholds/factors through Administration → Plants; replace influent and maintenance in the scenario. New configuration revisions affect future runs; retain existing saved-run provenance. Before production transfer, explicitly exclude these demo scenarios/configurations or replace them with reviewed site records. Do not import them silently as real engineering data.
 
@@ -109,8 +109,8 @@ See [Plant setup and prediction-quality guide](plant-engineering-guide.md) for f
 
 CitizenFlood now reads the same public `/api/v1/monitoring/stations` and station-filtered `/api/v1/monitoring/samples` contracts as the dashboard. Factory markers identify imported monitoring locations separately from citizen-report markers. **Plants** lists all imported stations and moves the map to the selected location; tapping a marker or list item opens station details with the most recent laboratory sample by sample date. Sample dates, available values and BDL flags are shown; empty histories and request failures have distinct states and retry. Historical measurements are labelled as historical, not live or simulated. Synthetic DEMO001 and engineering assumptions are not presented as laboratory readings.
 
-Both station and sample requests follow pagination; the station count is not hardcoded. The current backend contains two imported locations, NXP and PTG248, not 21. A larger dataset will appear after a reviewed backend import and mobile refresh; this client change does not invent missing locations. When samples share the same date, the current date-only record cannot establish within-day chronology. The layer does not expose private reports, administrative editing, live sensor streams or simulation results.
+Both station and sample requests follow pagination; the station count is not hardcoded. The current backend contains two imported locations, WWTP_1 and PTG248, not 21. A larger dataset will appear after a reviewed backend import and mobile refresh; this client change does not invent missing locations. When samples share the same date, the current date-only record cannot establish within-day chronology. The layer does not expose private reports, administrative editing, live sensor streams or simulation results.
 
 The updated Tailscale APK must be installed for this feature; refreshing an old APK does not add new source functionality. Continue using the tailnet download above. Repository/automated verification and physical installation evidence are reported separately from operator acceptance.
 
-Physical-device verification: the updated debug APK was installed in place on Samsung SM-A076B. The Plants list displayed NXP and PETALING-MAWAR; selecting PTG248 centred its factory marker, and tapping that marker opened the 2025-12-30 laboratory sample with preserved BDL labels. This verifies the list/marker/detail path on this device, not all accessibility, network-failure or scale scenarios.
+Physical-device verification: the updated debug APK was installed in place on Samsung SM-A076B. The Plants list displayed WWTP_1 and PETALING-MAWAR; selecting PTG248 centred its factory marker, and tapping that marker opened the 2025-12-30 laboratory sample with preserved BDL labels. This verifies the list/marker/detail path on this device, not all accessibility, network-failure or scale scenarios.
